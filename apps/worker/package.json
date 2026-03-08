@@ -1,0 +1,15 @@
+{
+  "name": "@galsync/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "check": "tsc --project tsconfig.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@galsync/db": "workspace:*",
+    "zod": "^4.3.6"
+  }
+}

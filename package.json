@@ -1,0 +1,23 @@
+{
+  "name": "gal-sync-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.10",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "dev:api": "bun run --cwd apps/api dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:worker": "bun run --cwd apps/worker dev",
+    "check": "bun run --cwd packages/db check && bun run --cwd apps/api check && bun run --cwd apps/worker check && bun run --cwd apps/web check",
+    "test": "bun run --cwd packages/db test && bun run --cwd apps/api test && bun run --cwd apps/web test && bun run --cwd apps/worker test",
+    "db:migrate": "bun run --cwd packages/db migrate"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.10",
+    "typescript": "^5.9.3"
+  }
+}

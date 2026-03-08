@@ -1,0 +1,118 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    expose:
+      - "5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  supertokens-core:
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:latest
+    environment:
+      API_KEYS: ${SUPERTOKENS_API_KEY}
+      POSTGRESQL_CONNECTION_URI: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      POSTGRESQL_TABLE_SCHEMA: auth
+    expose:
+      - "3567"
+    depends_on:
+      - postgres
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - .env
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${APP_DATABASE_URL}
+      OPS_DATABASE_URL: ${OPS_DATABASE_URL}
+    expose:
+      - "3000"
+    depends_on:
+      - postgres
+      - supertokens-core
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.galsync-portal-api.rule=Host(`${PORTAL_HOST}`) && (PathPrefix(`/api`) || PathPrefix(`/auth`) || Path(`/healthz`))
+      - traefik.http.routers.galsync-portal-api.priority=100
+      - traefik.http.routers.galsync-portal-api.service=galsync-api
+      - traefik.http.routers.galsync-ops-api.rule=Host(`${OPS_HOST}`) && (PathPrefix(`/api`) || PathPrefix(`/auth`) || Path(`/healthz`))
+      - traefik.http.routers.galsync-ops-api.priority=100
+      - traefik.http.routers.galsync-ops-api.service=galsync-api
+      - traefik.http.services.galsync-api.loadbalancer.server.port=3000
+      - traefik.http.middlewares.galsync-carddav-auth.forwardauth.address=http://api:3000/internal/traefik/carddav-auth
+      - traefik.http.middlewares.galsync-carddav-auth.forwardauth.trustForwardHeader=false
+      - traefik.http.middlewares.galsync-carddav-auth.forwardauth.authResponseHeaders=X-Remote-User
+      - traefik.http.middlewares.galsync-carddav-ratelimit.ratelimit.average=60
+      - traefik.http.middlewares.galsync-carddav-ratelimit.ratelimit.burst=30
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${WORKER_DATABASE_URL}
+    depends_on:
+      - postgres
+    volumes:
+      - radicale-data:/var/lib/radicale/collections
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    expose:
+      - "3001"
+    depends_on:
+      - api
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.galsync-portal-web.rule=Host(`${PORTAL_HOST}`)
+      - traefik.http.routers.galsync-portal-web.priority=10
+      - traefik.http.routers.galsync-portal-web.service=galsync-web
+      - traefik.http.routers.galsync-ops-web.rule=Host(`${OPS_HOST}`)
+      - traefik.http.routers.galsync-ops-web.priority=10
+      - traefik.http.routers.galsync-ops-web.service=galsync-web
+      - traefik.http.services.galsync-web.loadbalancer.server.port=3001
+
+  radicale:
+    build:
+      context: .
+      dockerfile: infra/radicale/Dockerfile
+    expose:
+      - "5232"
+    volumes:
+      - radicale-data:/var/lib/radicale/collections
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.galsync-carddav.rule=Host(`${CONTACTS_HOST}`)
+      - traefik.http.routers.galsync-carddav.middlewares=galsync-carddav-ratelimit,galsync-carddav-auth
+      - traefik.http.routers.galsync-carddav.service=galsync-carddav
+      - traefik.http.services.galsync-carddav.loadbalancer.server.port=5232
+
+volumes:
+  postgres-data:
+  radicale-data:
+
+networks:
+  dokploy-network:
+    external: true

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "Quicksand", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI Rounded", sans-serif;
+  --color-ink-50: #f7f8f8;
+  --color-ink-100: #edf1f2;
+  --color-ink-200: #dbe5e7;
+  --color-ink-300: #b6c4c8;
+  --color-ink-500: #4f646b;
+  --color-ink-700: #31474f;
+  --color-ink-900: #1a2e36;
+  --color-brand-50: #eef6f5;
+  --color-brand-200: #d7e9e7;
+  --color-brand-500: #146e73;
+  --color-brand-700: #0f585c;
+  --color-accent-100: #f3e5d3;
+  --color-accent-500: #c76d29;
+  --shadow-panel: 0 10px 22px rgba(0, 0, 0, 0.06);
+  --shadow-soft: 0 10px 22px rgba(0, 0, 0, 0.05);
+  --radius-panel: 1.5rem;
+  --color-bg-top: #f0e8d6;
+  --color-bg-bottom: #c7e0e6;
+}
+
+:root {
+  color: var(--color-ink-900);
+  background: linear-gradient(135deg, var(--color-bg-top) 0%, var(--color-bg-bottom) 100%);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--color-ink-900);
+  background: linear-gradient(135deg, var(--color-bg-top) 0%, var(--color-bg-bottom) 100%);
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.surface {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-pill {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.soft-table {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}

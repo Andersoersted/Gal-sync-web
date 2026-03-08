@@ -1,0 +1,14 @@
+{
+  "name": "@galsync/db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --project tsconfig.json",
+    "test": "bun test",
+    "migrate": "bun src/migrate.ts"
+  },
+  "dependencies": {
+    "postgres": "^3.4.8",
+    "zod": "^4.3.6"
+  }
+}
